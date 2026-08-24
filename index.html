@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>統測農業概論第7章園藝(90-115學年)線上測驗系統</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap');
+        body { font-family: 'Noto Sans TC', sans-serif; }
+    </style>
+</head>
+<body class="bg-emerald-50/50 min-h-screen text-slate-800 pb-12">
+
+    <!-- Header Banner -->
+    <header class="bg-emerald-700 text-white shadow-lg py-6 px-4">
+        <div class="max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center space-x-3">
+                <i class="fa-solid font-bold text-3xl fa-apple-whole text-emerald-300"></i>
+                <h1 class="text-xl md:text-2xl font-bold tracking-wide">
+                    統測農業概論第7章園藝(90-115學年)線上測驗系統
+                </h1>
+            </div>
+            <span class="bg-emerald-800 text-emerald-200 text-xs px-3 py-1.5 rounded-full font-medium">
+                單機完整版 (共 65 題)
+            </span>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 mt-8">
+
+        <!-- SETUP SCREEN -->
+        <div id="setup-card" class="bg-white rounded-2xl shadow-md p-6 md:p-8 transition-all">
+            <h2 class="text-2xl font-bold text-emerald-800 mb-6 flex items-center border-b pb-3 border-slate-100">
+                <i class="fa-solid fa-sliders text-emerald-600 mr-2.5"></i>測驗設定
+            </h2>
+            
+            <div class="space-y-6">
+                <!-- 題數選擇 -->
+                <div>
+                    <label class="block text-slate-700 font-semibold mb-3">請選擇測驗題數 (滿分皆為 100 分)：</label>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                        <button onclick="setQuestionCount(20)" id="count-20" class="btn-count py-3 px-4 rounded-xl border-2 border-emerald-600 text-emerald-700 font-bold hover:bg-emerald-50 transition text-center active-count">
+                            20 題 <span class="text-xs block text-slate-500 font-normal mt-0.5">每題 5 分</span>
+                        </button>
+                        <button onclick="setQuestionCount(40)" id="count-40" class="btn-count py-3 px-4 rounded-xl border-2 border-slate-200 text-slate-600 font-bold hover:bg-emerald-50 transition text-center">
+                            40 題 <span class="text-xs block text-slate-500 font-normal mt-0.5">每題 2.5 分</span>
+                        </button>
+                        <button onclick="setQuestionCount(50)" id="count-50" class="btn-count py-3 px-4 rounded-xl border-2 border-slate-200 text-slate-600 font-bold hover:bg-emerald-50 transition text-center">
+                            50 題 <span class="text-xs block text-slate-500 font-normal mt-0.5">每題 2 分</span>
+                        </button>
+                        <button onclick="setQuestionCount('ALL')" id="count-ALL" class="btn-count py-3 px-4 rounded-xl border-2 border-slate-200 text-slate-600 font-bold hover:bg-emerald-50 transition text-center">
+                            全部測驗 (65題) <span class="text-xs block text-slate-500 font-normal mt-0.5">每題 ~1.54 分</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 抽題模式 -->
+                <div>
+                    <label class="block text-slate-700 font-semibold mb-3">請選擇出題模式：</label>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <label class="flex items-center p-4 border-2 rounded-xl cursor-pointer hover:bg-emerald-50/50 transition" id="mode-random-label">
+                            <input type="radio" name="mode" value="random" checked onchange="updateModeUI()" class="w-4 h-4 text-emerald-600 focus:ring-emerald-500">
+                            <div class="ml-3">
+                                <span class="block font-bold text-slate-800"><i class="fa-solid fa-shuffle mr-1.5 text-emerald-600"></i>隨機選題</span>
+                                <span class="text-xs text-slate-500">從題庫中隨機打亂並抽取指定題數</span>
+                            </div>
+                        </label>
+                        <label class="flex items-center p-4 border-2 rounded-xl cursor-pointer hover:bg-emerald-50/50 transition" id="mode-seq-label">
+                            <input type="radio" name="mode" value="sequential" onchange="updateModeUI()" class="w-4 h-4 text-emerald-600 focus:ring-emerald-500">
+                            <div class="ml-3">
+                                <span class="block font-bold text-slate-800"><i class="fa-solid fa-arrow-down-1-9 mr-1.5 text-emerald-600"></i>依題號順序選題</span>
+                                <span class="text-xs text-slate-500">從第 1 題開始按照題號順序抽取</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 開始按鈕 -->
+                <button onclick="startQuiz()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-4 rounded-xl shadow-lg hover:shadow-xl transition flex items-center justify-center text-lg mt-4">
+                    <i class="fa-solid fa-play mr-2"></i>開始測驗
+                </button>
+            </div>
+        </div>
+
+        <!-- QUIZ SCREEN -->
+        <div id="quiz-card" class="hidden bg-white rounded-2xl shadow-md p-6 md:p-8">
+            <!-- Progress & Info Header -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b pb-4 mb-6">
+                <div>
+                    <span id="current-q-index" class="text-xs font-bold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-md mr-2">第 1 / 20 題</span>
+                    <span id="original-q-id" class="text-xs text-slate-400">原題號：第 1 題</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="text-sm">即時得分：<span id="live-score" class="font-bold text-emerald-600 text-lg">0</span> 分</div>
+                    <div class="w-32 bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                        <div id="progress-bar" class="bg-emerald-500 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question Text -->
+            <div id="question-text" class="text-lg md:text-xl font-bold text-slate-800 mb-6 leading-relaxed whitespace-pre-line">
+                題目載入中...
+            </div>
+
+            <!-- Options Container -->
+            <div id="options-container" class="space-y-3 mb-6">
+                <!-- JS 動態產生選項 -->
+            </div>
+
+            <!-- Realtime Feedback Box -->
+            <div id="feedback-box" class="hidden p-4 rounded-xl mb-6 transition-all">
+                <div id="feedback-title" class="font-bold text-lg mb-1 flex items-center"></div>
+                <div id="feedback-detail" class="text-sm text-slate-700 whitespace-pre-line"></div>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="flex flex-wrap items-center justify-between gap-3 border-t pt-5">
+                <button id="explanation-btn" onclick="toggleExplanation()" class="hidden border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 px-4 py-2.5 rounded-lg text-sm font-semibold transition flex items-center">
+                    <i class="fa-solid fa-lightbulb mr-1.5 text-amber-600"></i><span id="exp-btn-text">查看詳細解析</span>
+                </button>
+                <div class="ml-auto flex gap-2">
+                    <button id="next-btn" onclick="nextQuestion()" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-2.5 rounded-lg shadow transition flex items-center">
+                        下一題 <i class="fa-solid fa-arrow-right ml-1.5"></i>
+                    </button>
+                    <button id="finish-btn" onclick="finishQuiz()" class="hidden bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-2.5 rounded-lg shadow transition flex items-center">
+                        查看結果 <i class="fa-solid fa-flag-checkered ml-1.5"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- RESULT SCREEN -->
+        <div id="result-card" class="hidden space-y-6">
+            <!-- Score Summary Card -->
+            <div class="bg-white rounded-2xl shadow-md p-6 md:p-8 text-center">
+                <div class="inline-flex items-center justify-center w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full text-3xl mb-4">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-slate-800">測驗完成！</h2>
+                <p class="text-slate-500 text-sm mt-1">統測農業概論第7章園藝(90-115學年)</p>
+                
+                <div class="my-6 py-4 bg-slate-50 rounded-xl inline-block px-10 border border-slate-100">
+                    <span class="text-sm text-slate-500 block mb-1">您的最終得分</span>
+                    <span id="final-score" class="text-5xl font-extrabold text-emerald-600">0</span>
+                    <span class="text-lg text-slate-400 font-bold">/ 100 分</span>
+                </div>
+
+                <div class="flex justify-center gap-6 text-sm mb-6">
+                    <div>答對：<span id="correct-count" class="font-bold text-emerald-600">0</span> 題</div>
+                    <div>答錯：<span id="wrong-count" class="font-bold text-rose-500">0</span> 題</div>
+                    <div>總題數：<span id="total-count" class="font-bold text-slate-700">0</span> 題</div>
+                </div>
+
+                <button onclick="resetApp()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-8 py-3 rounded-xl shadow transition inline-flex items-center">
+                    <i class="fa-solid fa-rotate-right mr-2"></i>重新測驗
+                </button>
+            </div>
+
+            <!-- Wrong Questions Section ("錯題大鍋菜") -->
+            <div id="wrong-section" class="bg-white rounded-2xl shadow-md p-6 md:p-8">
+                <h3 class="text-xl font-bold text-rose-700 mb-4 flex items-center border-b pb-3 border-slate-100">
+                    <i class="fa-solid fa-bowl-food mr-2.5 text-rose-600"></i>錯題大鍋菜 (答錯題目彙整)
+                </h3>
+                <div id="wrong-list" class="space-y-6">
+                    <!-- JS 動態渲染錯題 -->
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- App Logic Script -->
+    <script>
+        // 內嵌園藝章節完整題庫資料
+        const questionBank = [
+            {
+                "question_number": 1,
+                "question": "下列何者為我們食用葉菜類蔬菜最希望獲得的營養成分？",
+                "options": { "A": "礦物質、維生素和纖維素", "B": "蛋白質和澱粉", "C": "蛋白質和碳水化合物", "D": "蛋白質和脂肪" },
+                "answer": "A",
+                "explanation": "葉菜類蔬菜主要提供膳食纖維素、多種維生素（如維生素 A、C、K）以及礦物質（如鈣、鐵、鉀）。蛋白質與碳水化合物則主要由豆類與穀物提供。"
+            },
+            {
+                "question_number": 2,
+                "question": "下列有關甘藍的敘述，何者錯誤？",
+                "options": { "A": "又名高麗菜", "B": "本省平地多在夏季種植", "C": "屬於十字花科蔬菜", "D": "一般栽培時先育苗後再定植於田間" },
+                "answer": "B",
+                "explanation": "甘藍（高麗菜）性喜冷涼氣候，臺灣平地主要於秋冬季（10月至次年4月）栽培；夏季高溫平地不易結球，多利用高冷地（高海拔山區）栽培。"
+            },
+            {
+                "question_number": 3,
+                "question": "下列何者最適合在本省夏季平地花壇上種植？",
+                "options": { "A": "爆竹紅(一串紅)", "B": "松葉牡丹(半支蓮)", "C": "金魚草", "D": "矮牽牛" },
+                "answer": "B",
+                "explanation": "松葉牡丹（半支蓮）極為耐熱、耐旱，非常適合臺灣夏季高溫強光的平地花壇美化；一串紅、金魚草與矮牽牛多喜涼爽氣候，多於秋冬至春季栽植。"
+            },
+            {
+                "question_number": 4,
+                "question": "下列何者為菸葉成熟收穫適期的特徵？",
+                "options": { "A": "葉片茸毛脫落", "B": "葉片呈青綠色", "C": "葉片無下垂現象", "D": "手觸摸葉片呈平滑感覺" },
+                "answer": "A",
+                "explanation": "菸葉成熟時葉色由深綠轉黃綠、葉尖下垂、葉面呈現凹凸波浪狀且表面的腺毛（茸毛）脫落，手感轉為粗糙黏手。"
+            },
+            {
+                "question_number": 5,
+                "question": "下列何者為本省洋蔥主要產地？",
+                "options": { "A": "嘉南平原", "B": "台北盆地", "C": "恆春半島", "D": "蘭陽平原" },
+                "answer": "C",
+                "explanation": "臺灣洋蔥主要集中於屏東縣恆春半島（車城、恆春、坊山）及彰化、雲林一帶，恆春半島因秋冬強烈落山風抑制病蟲害及幫助鱗莖充實而成為最優質產地。"
+            },
+            {
+                "question_number": 6,
+                "question": "下列作物的種子，何者主要以子葉貯藏養分？",
+                "options": { "A": "玉米", "B": "花生", "C": "薏苡", "D": "燕麥" },
+                "answer": "B",
+                "explanation": "花生（落花生）為雙子葉無胚乳種子，光合作用與養分主要貯藏於兩片肥厚的子葉中；玉米、薏苡與燕麥皆為單子葉植物，養分貯藏於胚乳。"
+            },
+            {
+                "question_number": 7,
+                "question": "薄荷、人參在農藝作物用途分類上，屬於那一類作物？",
+                "options": { "A": "食用作物", "B": "特用作物", "C": "雜用作物", "D": "飼料作物" },
+                "answer": "B",
+                "explanation": "薄荷（香料/藥用）與人參（藥用）屬於特用作物（工藝作物）中的藥用與香料類作物。"
+            },
+            {
+                "question_number": 8,
+                "question": "下列有關茶的敘述，何者正確？",
+                "options": { "A": "茶、咖啡與可可為人類三大嗜好飲料", "B": "栽培於日照時間長的地區，適合製造綠茶", "C": "製造紅茶時，必須經過「殺菁」過程", "D": "包種茶屬於不發酵茶" },
+                "answer": "A",
+                "explanation": "茶、咖啡、可可並列世界三大非酒精性嗜好飲料。日照長、多元酚高的茶菁適合製紅茶；紅茶屬於全發酵茶，製作過程不殺菁；包種茶屬於半發酵茶。"
+            },
+            {
+                "question_number": 9,
+                "question": "蓮藕、薑在園藝作物分類上，屬於那一類？",
+                "options": { "A": "根菜類", "B": "地下根類", "C": "球莖類", "D": "莖菜類" },
+                "answer": "D",
+                "explanation": "蓮藕（地下根莖膨大）與薑（地下根莖）均屬於食用器官為變態莖的「莖菜類」蔬菜。"
+            },
+            {
+                "question_number": 10,
+                "question": "下列有關果樹的敘述，何者正確？",
+                "options": { "A": "海梨柑屬於寬皮柑類", "B": "葡萄可用嫁接法繁殖", "C": "台農4號鳳梨又稱為香水鳳梨", "D": "香蕉結果後，果穗末端繼續長出雌花" },
+                "answer": "B",
+                "explanation": "葡萄常採用扦插或嫁接法（抗根瘤蚜砧木）進行無性繁殖。海梨柑屬酸桔或甜橙雜交類；台農4號鳳梨稱為剝片鳳梨（台農11號才稱香水鳳梨）；香蕉果穗末端長出的是雄花。"
+            },
+            {
+                "question_number": 11,
+                "question": "下列有關觀賞植物的敘述，何者錯誤？",
+                "options": { "A": "菊花僅能作切花用", "B": "唐菖蒲屬於球根花卉", "C": "菊花屬於宿根花卉", "D": "唐菖蒲適合作切花用" },
+                "answer": "A",
+                "explanation": "菊花用途多元，除了切花之外，亦廣泛用於盆花（盆栽菊）、花壇美化、國菊展覽及食用茶用菊（如貢菊、杭菊）。"
+            },
+            {
+                "question_number": 12,
+                "question": "下列有關塊根用甘藷的敘述，何者錯誤？",
+                "options": { "A": "屬薯蕷科作物", "B": "一般採無性繁殖栽培", "C": "土壤以砂質壤土為宜", "D": "理蔓可促進塊根生長" },
+                "answer": "A",
+                "explanation": "甘藷（番薯）屬於旋花科（Convolvulaceae）作物；山藥（淮山）才屬於薯蕷科。"
+            },
+            {
+                "question_number": 13,
+                "question": "下列何者屬於落葉果樹？",
+                "options": { "A": "蓮霧", "B": "葡萄", "C": "芒果", "D": "荔枝" },
+                "answer": "B",
+                "explanation": "葡萄為溫帶/亞熱帶落葉藤本果樹，冬季會落葉休眠；蓮霧、芒果、荔枝皆屬於常綠果樹。"
+            },
+            {
+                "question_number": 14,
+                "question": "下列何者屬於球根花卉？",
+                "options": { "A": "矮牽牛", "B": "鳳仙花", "C": "菊花", "D": "唐菖蒲" },
+                "answer": "D",
+                "explanation": "唐菖蒲（劍蘭）具有地下球莖（Corm），屬於球根花卉；矮牽牛、鳳仙花為一二年生草花；菊花為宿根花卉。"
+            },
+            {
+                "question_number": 15,
+                "question": "為防止蘆筍利用部位發生綠化，宜採用下列何種栽培管理措施？",
+                "options": { "A": "灌水", "B": "調整播種期", "C": "輪作", "D": "培土" },
+                "answer": "D",
+                "explanation": "生產白蘆筍時，需在筍芽嫩莖抽出前進行高培土（遮蔽陽光），防止照射日光產生葉綠素而變綠（變成綠蘆筍）。"
+            },
+            {
+                "question_number": 16,
+                "question": "下列何者屬於根菜類？",
+                "options": { "A": "芋頭", "B": "洋蔥", "C": "胡蘿蔔", "D": "馬鈴薯" },
+                "answer": "C",
+                "explanation": "胡蘿蔔以肉質直根為食用部位，屬於根菜類；芋頭（球莖）、洋蔥（鱗莖）、馬鈴薯（塊莖）皆屬於莖菜類。"
+            },
+            {
+                "question_number": 17,
+                "question": "下列何種農作物種子的脂肪含量較高？",
+                "options": { "A": "大豆", "B": "落花生", "C": "豌豆", "D": "菜豆" },
+                "answer": "B",
+                "explanation": "落花生（花生）種子含油量極高，約占 45~50%，為核心油料作物；大豆含油量約 20%；豌豆與菜豆油脂含量極低。"
+            },
+            {
+                "question_number": 18,
+                "question": "下列有關落花生栽培的敘述，何者錯誤？",
+                "options": { "A": "落花生為豆科的重要油料作物", "B": "落花生具地上開花、地下結果的特性，所以可以行宿根栽培", "C": "台灣栽培面積最廣的豆科作物是落花生", "D": "一般西班牙(Spanish)型落花生種子無休眠性，而佛琴尼亞(Virginia)型落花生種子具有休眠性" },
+                "answer": "B",
+                "explanation": "落花生為一年生草本作物，受精後靠子房柄（果針）伸入土中結實，採收時整株拔起，無法進行宿根栽培。"
+            },
+            {
+                "question_number": 19,
+                "question": "下列何者屬於球莖類蔬菜？",
+                "options": { "A": "胡蘿蔔", "B": "豆薯", "C": "荸薺", "D": "牛蒡" },
+                "answer": "C",
+                "explanation": "荸薺與慈菇、芋頭皆以地下短縮膨大的「球莖」為食用部位；胡蘿蔔、豆薯、牛蒡均為根菜類。"
+            },
+            {
+                "question_number": 20,
+                "question": "下列有關花椰菜的敘述，何者不正確？",
+                "options": { "A": "屬於十字花科蔬菜", "B": "主要食用部位為稔實的花球", "C": "性喜冷涼而乾燥的氣候", "D": "一般栽培時，先育苗再移植於田間" },
+                "answer": "B",
+                "explanation": "花椰菜（白花菜）主要食用部位是由未分化、未成熟且肉質化的「花梗與花蕾群」組成的花球，而非已結實或開花的稔實花球。"
+            },
+            {
+                "question_number": 21,
+                "question": "下列有關甘薯塊根收穫後調製處理的敘述，何者正確？",
+                "options": { "A": "合理的貯藏溫度是 10℃ 以下", "B": "合理的貯藏溫度是 29-30℃", "C": "合理的癒傷處理溫度是 10℃ 以下", "D": "合理的癒傷處理溫度是 29-30℃" },
+                "answer": "D",
+                "explanation": "甘藷採收後的癒傷處理（Curing）最適溫度為 29~32℃（相對濕度 85~90%）；而收穫後的貯藏適溫為 12~15℃（低於 10℃ 會發生寒害）。"
+            },
+            {
+                "question_number": 22,
+                "question": "下列何者為半(部分)發酵茶？",
+                "options": { "A": "龍井茶", "B": "烏龍茶", "C": "煎茶", "D": "眉茶" },
+                "answer": "B",
+                "explanation": "烏龍茶與包種茶、鐵觀音皆屬於半發酵茶；龍井茶、煎茶、眉茶均屬於不發酵的綠茶。"
+            },
+            {
+                "question_number": 23,
+                "question": "下列有關香蕉的敘述，何者正確？",
+                "options": { "A": "香蕉屬於芭蕉科，原產熱帶中美洲，性喜溫暖而濕潤的氣候", "B": "一般栽培採用有性繁殖法，簡單易行", "C": "生長期長，一般栽培香蕉自定植至收穫約需 25 個月", "D": "香蕉為草本植物，高大的假莖如樹幹，不耐強風" },
+                "answer": "D",
+                "explanation": "香蕉為巨型多年生單子葉草本植物，其「樹幹」是由葉鞘相互緊密重疊形成的假莖（Pseudostem），質地軟且極不耐強風吹襲。原產於東南亞/亞洲熱帶；一般採吸芽或組織培養無性繁殖。"
+            },
+            {
+                "question_number": 24,
+                "question": "下列有關鳳梨的敘述，何者不正確？",
+                "options": { "A": "鳳梨為多年生植物", "B": "生育期間喜好溫暖氣候且耐乾旱", "C": "整粒果皮完全變黃的成熟期為採收適期", "D": "介殼蟲為鳳梨的重要害蟲之一" },
+                "answer": "C",
+                "explanation": "鮮食鳳梨採收適期通常為基部轉黃 1/3 ~ 2/3（黃熟期）即可採收；若等整粒果皮完全變黃則往往過熟發酵且不耐運輸儲藏。"
+            },
+            {
+                "question_number": 25,
+                "question": "下列何者為鱗莖類蔬菜？",
+                "options": { "A": "蘆筍", "B": "大蒜", "C": "茭白筍", "D": "薑" },
+                "answer": "B",
+                "explanation": "大蒜（蒜頭）與洋蔥、紅蔥頭均由短縮莖及肥厚肉質鱗片組成，屬於「鱗莖類」蔬菜；蘆筍、茭白筍、薑屬莖菜類。"
+            },
+            {
+                "question_number": 26,
+                "question": "下列有關茶的栽培、收穫與調製之敘述，何者不正確？",
+                "options": { "A": "大約在定植後第四年之修剪與整枝即可決定成木樹型，稱為定型", "B": "採摘之生葉原料俗稱茶菁，經初製之茶稱為毛茶", "C": "全發酵茶在製茶過程中必須經過殺菁作業", "D": "綠茶類屬於不發酵茶" },
+                "answer": "C",
+                "explanation": "全發酵茶（如紅茶）利用茶多酚氧化酵素促進發酵，製作過程「完全不經過殺菁」，待充分發酵後直接進行乾燥高溫定型。"
+            },
+            {
+                "question_number": 27,
+                "question": "下列有關蘿蔔的敘述，何者正確？",
+                "options": { "A": "蘿蔔為塊莖類蔬菜", "B": "蘿蔔屬於十字花科的作物", "C": "蘿蔔性喜溫暖氣候，最適合在臺灣的夏季栽培", "D": "一般蘿蔔栽培須先育苗再移植至本田" },
+                "answer": "B",
+                "explanation": "蘿蔔（Raphanus sativus）屬於十字花科；為根菜類作物（主根與下胚軸膨大）；性喜冷涼；因主根直根不可受損，一般採「直播」而非移植。"
+            },
+            {
+                "question_number": 28,
+                "question": "下列何種作物之花冠由旗瓣、翼瓣及龍骨瓣組成？",
+                "options": { "A": "萵苣", "B": "落花生", "C": "水稻", "D": "胡瓜" },
+                "answer": "B",
+                "explanation": "落花生屬於豆科（Fabaceae）植物，其花朵屬於典型的蝶形花冠，由 1 片旗瓣、2 片翼瓣及 2 片合生的龍骨瓣組成。"
+            },
+            {
+                "question_number": 29,
+                "question": "下列有關園藝草本植物的敘述，何者錯誤？",
+                "options": { "A": "大理花為鱗莖類草本植物", "B": "菊花為宿根類草本植物", "C": "美人蕉為根莖類草本植物", "D": "唐菖蒲為球莖類草本植物" },
+                "answer": "A",
+                "explanation": "大理花（Dahlia）具有膨大的地下塊根（Tuberous root），屬於「塊根類」球根花卉，而非鱗莖類。"
+            },
+            {
+                "question_number": 30,
+                "question": "下列有關鳳梨的敘述，何者正確？",
+                "options": { "A": "加電石水處理是為果實催熟", "B": "經濟生產上一般以冠芽進行繁殖", "C": "綑紮葉片是為進行催花", "D": "果實屬於複果的一種" },
+                "answer": "D",
+                "explanation": "鳳梨果實是由整個花序上的許多小花及軸肉質化發育聚合成的「複果」（聚花果/集合果）。電石水釋放乙炔係用於「催花」（誘導開花）；綑紮葉片是為防日燒（防曬）。"
+            },
+            {
+                "question_number": 31,
+                "question": "下列作物，何者之地上部與地下部，在一般生活中經常同時供作人們食用(非藥用)？",
+                "options": { "A": "樹薯", "B": "馬鈴薯", "C": "葛鬱金", "D": "甘藷" },
+                "answer": "D",
+                "explanation": "甘藷（番薯）的地下部「塊根」（番薯）與地上部「嫩莖葉」（地瓜葉）均為臺灣日常極為普遍的食用蔬菜。"
+            },
+            {
+                "question_number": 32,
+                "question": "下列作物，何者在植物分類系統上與蘆筍屬於同一「科」？",
+                "options": { "A": "唐菖蒲", "B": "麻竹", "C": "萱草", "D": "杜鵑" },
+                "answer": "C",
+                "explanation": "蘆筍與萱草（金針花）在傳統分類上同屬於百合科（Liliaceae，APG系統中歸天門冬科/阿福花科，皆屬廣義百合目）。"
+            },
+            {
+                "question_number": 33,
+                "question": "下列何種茶葉在製茶過程不需要經過殺菁作業？",
+                "options": { "A": "紅茶", "B": "綠茶", "C": "龍井茶", "D": "煎茶" },
+                "answer": "A",
+                "explanation": "紅茶為全發酵茶，需靠酵素進行多酚氧化發酵，因此製程完全不進行高溫殺菁破壞酵素。"
+            },
+            {
+                "question_number": 34,
+                "question": "下列有關果樹整枝與修剪之敘述，何者正確？",
+                "options": { "A": "台灣葡萄以自然型整枝為主", "B": "台灣柑桔栽培以棚架整枝為主", "C": "整枝之目的是養成良好之骨架和樹型", "D": "短截修剪係將無用和病蟲害之枝條剪除" },
+                "answer": "C",
+                "explanation": "整枝（Training）主旨在於引導並塑造果樹養成良好、強健且分佈均勻的主幹與主枝骨架樹型。臺灣葡萄多採棚架式整枝；柑橘採自然開心形。"
+            },
+            {
+                "question_number": 35,
+                "question": "下列何種蔬菜較適應在暖熱氣候栽培？",
+                "options": { "A": "花椰菜", "B": "西瓜", "C": "馬鈴薯", "D": "蘿蔔" },
+                "answer": "B",
+                "explanation": "西瓜為葫蘆科果菜類蔬菜，性喜高溫、乾燥與強光環境，極能適應暖熱氣候栽培；花椰菜、馬鈴薯、蘿蔔皆喜冷涼。"
+            },
+            {
+                "question_number": 36,
+                "question": "下列有關觀賞植物的敘述，何者為正確？",
+                "options": { "A": "三色堇屬於宿根草花", "B": "大岩桐具有鱗莖的構造", "C": "天竺葵屬於灌木類觀賞植物", "D": "美人蕉具有根莖的貯藏部位" },
+                "answer": "D",
+                "explanation": "美人蕉（Canna）具有肥大橫走之地下「根莖」（Rhizome），屬於根莖類球根花卉。大岩桐為塊莖；三色堇為一二年生草花。"
+            },
+            {
+                "question_number": 37,
+                "question": "下列有關甘藷的敘述，何者為正確？",
+                "options": { "A": "農民栽培甘藷，一般採用種子繁殖", "B": "甘藷栽培期間，鉀肥需求量較氮肥及磷肥為多", "C": "甘藷生育期間需要高溫，日夜溫差大不利塊根生長", "D": "甘藷的果實屬於穎果" },
+                "answer": "B",
+                "explanation": "甘藷為塊根作物，鉀肥能促進光合作用產物轉運及塊根膨大，施肥量以鉀肥最多。一般採藤蔓無性繁殖；日夜溫差大有利塊根生長；果實為蒴果。"
+            },
+            {
+                "question_number": 38,
+                "question": "關於落花生的敘述，下列何者正確？",
+                "options": { "A": "為旋花科植物", "B": "開花後子房由匍匐莖伸入土中結莢", "C": "屬於油料類作物", "D": "一般採用宿根栽培法栽植" },
+                "answer": "C",
+                "explanation": "落花生（Arachis hypogaea）籽粒富含油脂，為重要油料與豆菽類作物。屬豆科；由子房柄（果針）伸入土中結莢（非匍匐莖）。"
+            },
+            {
+                "question_number": 39,
+                "question": "關於馬鈴薯的敘述，下列何者正確？",
+                "options": { "A": "屬菊科蔬菜", "B": "喜冷涼氣候環境栽培", "C": "食用部位為其根莖", "D": "適連作或與番茄進行輪作" },
+                "answer": "B",
+                "explanation": "馬鈴薯（Solanum tuberosum）屬於茄科，性喜冷涼氣候；食用部位為地下「塊莖」；與番茄同屬茄科，易共傳青枯病與晚疫病，不宜連作或輪作。"
+            },
+            {
+                "question_number": 40,
+                "question": "下列有關茶的敘述，何者正確？",
+                "options": { "A": "烏龍茶的製作過程，必須經過殺菁手續", "B": "茶樹為深根性的自交作物，喜溫暖潮濕的氣候", "C": "新定植第三年的茶樹，可採用台刈法，使樹勢恢復", "D": "龍井茶屬於經過揉捻的半發酵茶" },
+                "answer": "A",
+                "explanation": "烏龍茶屬於半發酵茶，當萎凋與攪拌發酵達到要求程度後，必須經過高溫「殺菁」破壞酵素以固定茶葉品質與香氣。茶樹為異交作物；龍井茶為不發酵綠茶。"
+            },
+            {
+                "question_number": 41,
+                "question": "下列何者屬於多年生宿根草花？",
+                "options": { "A": "天竺葵", "B": "矮牽牛", "C": "鳳仙花", "D": "金盞花" },
+                "answer": "A",
+                "explanation": "天竺葵（Pelargonium）屬於多年生宿根草本植物/亞灌木；矮牽牛、鳳仙花、金盞花在臺灣栽培多作一、二年草花。"
+            },
+            {
+                "question_number": 42,
+                "question": "紅茶製作過程中，不需經過下列哪一個步驟？",
+                "options": { "A": "殺菁", "B": "萎凋", "C": "揉捻", "D": "發酵" },
+                "answer": "A",
+                "explanation": "紅茶為全發酵茶，依靠多酚氧化酵素進行完全發酵，故全程完全不進行高溫殺菁處理。"
+            },
+            {
+                "question_number": 43,
+                "question": "下列何者為木瓜採用倒株栽植法之目的？",
+                "options": { "A": "增加抗風能力", "B": "避免蚜蟲害", "C": "可防止木瓜輪點毒素病", "D": "提高結果部位" },
+                "answer": "A",
+                "explanation": "木瓜「倒株栽培」（斜植或彎株）能降低植株高度、降低重心、促進基部發根並使株型矮化，進而顯著增加強風吹襲時的抗風抵抗能力並方便採收。"
+            },
+            {
+                "question_number": 44,
+                "question": "有關果樹之敘述，下列何者正確？",
+                "options": { "A": "香蕉多以種子繁殖", "B": "柑橘最嚴重的病害為紅龍病", "C": "介殼蟲為傳遞木瓜輪點病的媒介", "D": "蓮霧為桃金孃科果樹" },
+                "answer": "D",
+                "explanation": "蓮霧（Syzygium samarangense）屬於桃金孃科常綠果樹。香蕉無籽採無性繁殖；木瓜輪點病媒介為蚜蟲；柑橘嚴重病害為黃龍病與潰瘍病。"
+            },
+            {
+                "question_number": 45,
+                "question": "有關甘藷之敘述，下列何者正確？",
+                "options": { "A": "茄科", "B": "開花後結的果實為蒴果", "C": "優良甘藷苗長度大約 60 公分", "D": "栽培期間磷肥需要量最大" },
+                "answer": "B",
+                "explanation": "甘藷開花受精後所結之果實為「蒴果」。屬旋花科；優良薯苗約 30 公分；需要量最大的是鉀肥。"
+            },
+            {
+                "question_number": 46,
+                "question": "下列有關西瓜之敘述，何者正確？",
+                "options": { "A": "屬葫蘆科", "B": "臺灣冬天產量最高", "C": "無子西瓜為四倍體", "D": "秋水仙素處理可獲得三倍體西瓜" },
+                "answer": "A",
+                "explanation": "西瓜屬於葫蘆科（Cucurbitaceae）。無子西瓜係以秋水仙素處理二倍體幼苗誘導成四倍體，再與二倍體雜交獲得「三倍體」西瓜。"
+            },
+            {
+                "question_number": 47,
+                "question": "下列何者為農產品市場價格變動的中心？",
+                "options": { "A": "產地價格", "B": "零售價格", "C": "批發價格", "D": "消費價格" },
+                "answer": "C",
+                "explanation": "果菜批發市場之「批發價格」能迅速反映全臺灣每日的供需總量變化，為整體農產品價格體系與變動的核心指標。"
+            },
+            {
+                "question_number": 48,
+                "question": "下列有關優良甘藷苗的描述，何者不正確？",
+                "options": { "A": "莖粗壯表示生長機能旺盛", "B": "已發根苗有利植株固定", "C": "苗長度約 30 公分為佳", "D": "先端苗比次段苗佳" },
+                "answer": "B",
+                "explanation": "甘藷插植宜選擇未發根之頂端嫩苗；若選擇「已發根苗」，移植時根系受損易發育成不完整的細根而非肥大塊根。"
+            },
+            {
+                "question_number": 49,
+                "question": "下列有關鳳梨品種的敘述，何者正確？",
+                "options": { "A": "臺農 4 號稱蘋果鳳梨", "B": "臺農 17 號稱釋迦鳳梨", "C": "臺農 13 號稱金鑽鳳梨", "D": "臺農 11 號稱香水鳳梨" },
+                "answer": "D",
+                "explanation": "臺農 11 號鳳梨俗稱「香水鳳梨」。臺農 4 號為剝片鳳梨；臺農 17 號為金鑽鳳梨；臺農 13 號為冬蜜鳳梨。"
+            },
+            {
+                "question_number": 50,
+                "question": "市民參加製茶體驗活動，在製茶過程中有經過日光萎凋、室內萎凋及攪拌等程序，此茶品可能為下列何者？",
+                "options": { "A": "龍井茶", "B": "紅茶", "C": "包種茶", "D": "普洱茶" },
+                "answer": "C",
+                "explanation": "日光萎凋與室內萎凋靜置攪拌為「半發酵茶」（如包種茶、烏龍茶）獨特且核心的發酵引導工序。"
+            },
+            {
+                "question_number": 51,
+                "question": "下列何者為園藝生產體系之範圍？\n①蔬菜 ②特用作物 ③園產加工 ④造園 ⑤糧食作物 ⑥花卉",
+                "options": { "A": "①③④⑥", "B": "①②③④", "C": "①④⑤⑥", "D": "②③④⑤" },
+                "answer": "A",
+                "explanation": "園藝學四大傳統分支為：蔬菜（①）、果樹、花卉（⑥）、造園（④）以及園產品處理與加工（③）；特用作物與糧食作物屬於農藝學範疇。"
+            },
+            {
+                "question_number": 52,
+                "question": "民國 110 年 11 月 25 日農糧署發布「截至 11 月中旬農民種植甘藍菜苗數已高達爆量的 786 萬株」，下列何者是造成此一現象最有可能的原因？",
+                "options": { "A": "出口量需求大增", "B": "農政單位鼓勵種植", "C": "耕種技術有重大突破", "D": "甘藍在臺灣適合於冷涼季節種植" },
+                "answer": "D",
+                "explanation": "甘藍為冷涼蔬菜，臺灣進入秋冬季（10~11月）後平地極度適合栽培，生長快速且品質佳，吸引農民集中大量搶種導致警示爆量。"
+            },
+            {
+                "question_number": 53,
+                "question": "某農民要種植「臺農17號」金鑽鳳梨，下列何種是他最有可能從市場上買到的種苗？",
+                "options": { "A": "種子苗", "B": "裔芽苗", "C": "嫁接苗", "D": "鱗片苗" },
+                "answer": "B",
+                "explanation": "鳳梨商業栽培主要利用果實基部或果柄上抽出的無性營養芽——「裔芽」（或冠芽、吸芽）進行插植繁殖。"
+            },
+            {
+                "question_number": 54,
+                "question": "臺東火刺木(狀元紅)常在過年等喜慶場合出現，下列何者為其主要觀賞部位？",
+                "options": { "A": "花", "B": "葉", "C": "莖", "D": "果實" },
+                "answer": "D",
+                "explanation": "狀元紅（臺東火刺木）於秋冬季結出結實纍纍且鮮豔紅潤的小型核果，極具年節討喜氣氛，以觀賞「果實」為主。"
+            },
+            {
+                "question_number": 55,
+                "question": "如果你在暑假期間到花蓮富里的六十石山，可以觀賞到滿山遍野的萱草，此種作物屬於下列何種菜類別？",
+                "options": { "A": "根菜類", "B": "葉菜類", "C": "花菜類", "D": "果菜類" },
+                "answer": "C",
+                "explanation": "萱草又名金針花，主要食用部位為尚未開放的花蕾，在蔬菜分類上屬於「花菜類」。"
+            },
+            {
+                "question_number": 56,
+                "question": "若要進行多倍體育種，下列何種藥劑可使植株之染色體加倍？",
+                "options": { "A": "生長素", "B": "激勃素", "C": "秋水仙素", "D": "細胞分裂素" },
+                "answer": "C",
+                "explanation": "秋水仙素（Colchicine）能抑制細胞有絲分裂時紡錘絲的形成，防止染色體分離，進而使細胞染色體數目加倍（如用於育種無子西瓜）。"
+            },
+            {
+                "question_number": 57,
+                "question": "小安想利用廢棄的棚架栽培開花植物使其攀爬上去，營造出「花隧道」的感覺，下列何種作物不易達到該目的？",
+                "options": { "A": "紫藤", "B": "一串紅", "C": "使君子", "D": "九重葛" },
+                "answer": "B",
+                "explanation": "一串紅（爆竹紅）屬於直立性草本植物，無纏繞莖或攀緣器官，無法攀爬棚架；紫藤、使君子、九重葛皆為木質藤本或具攀緣性植物。"
+            },
+            {
+                "question_number": 58,
+                "question": "聖誕紅雖是聖誕節的代表花卉，其顏色豔麗、觀賞期持久。由於 10 月份慶典多，又無其他盆花應景，若欲將聖誕紅提早到 10 月開花，在商業上可採行何種處理促進提早開花？",
+                "options": { "A": "生長素處理", "B": "摘心處理", "C": "遮光處理", "D": "嫁接已花芽分化完成的花苞" },
+                "answer": "C",
+                "explanation": "聖誕紅為典型的「短日照植物」，於秋末日照變短時進行花芽分化；若要在 10 月提早開花，需在夏季採用「遮光處理」（人工黑幕延長黑暗時間）誘導花芽提早分化。"
+            },
+            {
+                "question_number": 59,
+                "question": "下列何種果樹除具有雌雄同株的苗外，也具有雌雄異株的特性？",
+                "options": { "A": "木瓜", "B": "椪柑", "C": "鳳梨", "D": "北蕉" },
+                "answer": "A",
+                "explanation": "木瓜（Carica papaya）性型極為複雜，自然界與栽培品系中同時存在雌雄異株（雌株、雄株）與兩性株（雌雄同株/兩性花）。"
+            },
+            {
+                "question_number": 60,
+                "question": "下列有關蘿蔔的敘述，何者正確？",
+                "options": { "A": "屬於繖形花科", "B": "有板葉種及裂葉種", "C": "喜好黏質壤土", "D": "是豐富的維他命A來源" },
+                "answer": "B",
+                "explanation": "蘿蔔依葉形可分為葉緣平滑無缺刻的「板葉種」與葉緣羽狀深裂的「裂葉種」。屬十字花科；喜砂質壤土。"
+            },
+            {
+                "question_number": 61,
+                "question": "下列有關果樹栽培繁殖過程的敘述，何者正確？",
+                "options": { "A": "柑橘為了維持品種特性，多以扦插法為主", "B": "鳳梨為進行產期調節，多以電漿催花進行控制", "C": "木瓜易受到黃龍病危害，故多以組織培養繁殖", "D": "香蕉為了使果實獲得充足養分，會將花穗前端的雄花去除" },
+                "answer": "D",
+                "explanation": "香蕉抽穗結實後，果穗末端的雄花苞會消耗養分，將其切除（去雄）能養分集中促進果實充實膨大。柑橘多嫁接；鳳梨催花用乙烯/電石水；黃龍病主要危害柑橘。"
+            },
+            {
+                "question_number": 62,
+                "question": "老王退休後於屏東恆春購買農地，想種植一些果樹。下列何種果樹最不適合栽種？",
+                "options": { "A": "桃", "B": "芒果", "C": "香蕉", "D": "番石榴" },
+                "answer": "A",
+                "explanation": "桃樹為溫帶落葉果樹，冬季需要足夠的「低溫需冷量」（Chilling requirement）才能打破休眠順利萌芽開花；屏東恆春屬熱帶氣候，冬季極度缺乏低溫，最不適合栽培平地低需冷量以外的溫帶桃。"
+            },
+            {
+                "question_number": 63,
+                "question": "臺灣洋菇曾是重要的外銷農產品，曾被譽為「洋菇王國」，為國家賺取大量外匯，洋菇主要食用的部位為何？",
+                "options": { "A": "葉綠體", "B": "配子體", "C": "子實體", "D": "菌絲體" },
+                "answer": "C",
+                "explanation": "食用菇類（如洋菇、香菇）屬於真菌類，人們主要採收食用的蕈傘與蕈柄結構稱為「子實體」（Fruiting body）。"
+            },
+            {
+                "question_number": 64,
+                "question": "近年來因氣候變遷影響，臺灣冬季氣溫偏高、低溫時數不足，導致梨樹出現萌芽不整齊及結果率下降的情形。在臺灣下列哪個梨樹品種由於可種植於低海拔，受到冬季氣溫偏高的影響相對較小？",
+                "options": { "A": "橫山", "B": "新興", "C": "幸水", "D": "新世紀" },
+                "answer": "A",
+                "explanation": "「橫山梨」（俗稱粗梨）屬於低需冷量的中國梨品種，能適應臺灣低海拔地區溫暖的冬季氣候並正常開花結果；新興、幸水、新世紀皆屬高需冷量的日本梨。"
+            },
+            {
+                "question_number": 65,
+                "question": "下列有關唐菖蒲栽培的敘述，何者正確？",
+                "options": { "A": "利用刻傷處理，打破種球休眠", "B": "利用低溫貯藏一段時間後，打破種球休眠", "C": "切花最適合的採收標準為第五朵花開始著色時", "D": "切花最適合的採收時期為外圍花萼呈現反捲時" },
+                "answer": "B",
+                "explanation": "唐菖蒲採收後的球莖具有休眠性，商業上常採用「低溫冷藏處理」（約 0~5℃ 保持 1~2 個月）以快速打破休眠促進萌芽。採收適期為花穗最下部 1~2 朵花蕾著色（露色）時。"
+            }
+        ];
+
+        // 全域狀態變數
+        let selectedCount = 20;
+        let selectedMode = 'random';
+        let activeQuestions = [];
+        let currentIndex = 0;
+        let userAnswers = {};
+        let perQuestionScore = 5;
+
+        // UI 互動：選擇題數
+        function setQuestionCount(count) {
+            selectedCount = count;
+            document.querySelectorAll('.btn-count').forEach(btn => {
+                btn.classList.remove('border-emerald-600', 'text-emerald-700', 'active-count');
+                btn.classList.add('border-slate-200', 'text-slate-600');
+            });
+            const activeBtn = document.getElementById(`count-${count}`);
+            activeBtn.classList.remove('border-slate-200', 'text-slate-600');
+            activeBtn.classList.add('border-emerald-600', 'text-emerald-700', 'active-count');
+        }
+
+        // UI 互動：更新出題模式外觀
+        function updateModeUI() {
+            const mode = document.querySelector('input[name="mode"]:checked').value;
+            selectedMode = mode;
+            const randLabel = document.getElementById('mode-random-label');
+            const seqLabel = document.getElementById('mode-seq-label');
+
+            if (mode === 'random') {
+                randLabel.classList.add('border-emerald-600', 'bg-emerald-50/40');
+                seqLabel.classList.remove('border-emerald-600', 'bg-emerald-50/40');
+            } else {
+                seqLabel.classList.add('border-emerald-600', 'bg-emerald-50/40');
+                randLabel.classList.remove('border-emerald-600', 'bg-emerald-50/40');
+            }
+        }
+        updateModeUI();
+
+        // 開始測驗
+        function startQuiz() {
+            let list = [...questionBank];
+
+            if (selectedMode === 'random') {
+                list.sort(() => Math.random() - 0.5);
+            }
+
+            const totalAvailable = list.length;
+            let targetCount = selectedCount === 'ALL' ? totalAvailable : parseInt(selectedCount);
+            if (targetCount > totalAvailable) targetCount = totalAvailable;
+
+            activeQuestions = list.slice(0, targetCount);
+            perQuestionScore = 100 / activeQuestions.length;
+
+            currentIndex = 0;
+            userAnswers = {};
+
+            document.getElementById('setup-card').classList.add('hidden');
+            document.getElementById('quiz-card').classList.remove('hidden');
+
+            renderQuestion();
+        }
+
+        // 渲染當前題目
+        function renderQuestion() {
+            const q = activeQuestions[currentIndex];
+            const totalQ = activeQuestions.length;
+
+            document.getElementById('current-q-index').innerText = `第 ${currentIndex + 1} / ${totalQ} 題`;
+            document.getElementById('original-q-id').innerText = `原題號：第 ${q.question_number} 題`;
+            document.getElementById('progress-bar').style.width = `${((currentIndex) / totalQ) * 100}%`;
+            
+            let currentScore = 0;
+            Object.keys(userAnswers).forEach(idx => {
+                if (userAnswers[idx] === activeQuestions[idx].answer) {
+                    currentScore += perQuestionScore;
+                }
+            });
+            document.getElementById('live-score').innerText = Math.round(currentScore);
+
+            document.getElementById('question-text').innerText = `${currentIndex + 1}. ${q.question}`;
+
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            const isAnswered = userAnswers.hasOwnProperty(currentIndex);
+            const userChoice = userAnswers[currentIndex];
+
+            ['A', 'B', 'C', 'D'].forEach(key => {
+                if (!q.options[key]) return;
+
+                const btn = document.createElement('button');
+                btn.className = `w-full text-left p-4 rounded-xl border-2 font-medium transition flex items-start space-x-3 text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/30`;
+
+                if (!isAnswered) {
+                    btn.onclick = () => selectAnswer(key);
+                } else {
+                    btn.disabled = true;
+                    btn.classList.remove('hover:border-emerald-300', 'hover:bg-emerald-50/30');
+
+                    if (key === q.answer) {
+                        btn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-900', 'font-bold');
+                    } else if (key === userChoice && userChoice !== q.answer) {
+                        btn.classList.add('border-rose-400', 'bg-rose-50', 'text-rose-900');
+                    } else {
+                        btn.classList.add('opacity-50', 'border-slate-200');
+                    }
+                }
+
+                btn.innerHTML = `
+                    <span class="w-6 h-6 rounded-full flex items-center justify-center border font-bold text-xs shrink-0 mt-0.5 ${
+                        isAnswered && key === q.answer ? 'bg-emerald-600 border-emerald-600 text-white' :
+                        isAnswered && key === userChoice ? 'bg-rose-500 border-rose-500 text-white' : 'border-slate-300 bg-white'
+                    }">${key}</span>
+                    <span class="flex-1">${q.options[key]}</span>
+                `;
+
+                optionsContainer.appendChild(btn);
+            });
+
+            const feedbackBox = document.getElementById('feedback-box');
+            const expBtn = document.getElementById('explanation-btn');
+            
+            if (isAnswered) {
+                const isCorrect = userChoice === q.answer;
+                feedbackBox.classList.remove('hidden', 'bg-emerald-50', 'bg-rose-50', 'border-emerald-200', 'border-rose-200');
+                
+                if (isCorrect) {
+                    feedbackBox.classList.add('bg-emerald-50', 'border', 'border-emerald-200');
+                    document.getElementById('feedback-title').className = 'font-bold text-lg text-emerald-800 mb-1 flex items-center';
+                    document.getElementById('feedback-title').innerHTML = '<i class="fa-solid fa-circle-check mr-2 text-emerald-600"></i>回答正確！';
+                } else {
+                    feedbackBox.classList.add('bg-rose-50', 'border', 'border-rose-200');
+                    document.getElementById('feedback-title').className = 'font-bold text-lg text-rose-800 mb-1 flex items-center';
+                    document.getElementById('feedback-title').innerHTML = `<i class="fa-solid fa-circle-xmark mr-2 text-rose-600"></i>回答錯誤！正確答案為 (${q.answer})`;
+                }
+
+                document.getElementById('feedback-detail').innerText = q.explanation;
+                expBtn.classList.remove('hidden');
+                
+                if (currentIndex < activeQuestions.length - 1) {
+                    document.getElementById('next-btn').classList.remove('hidden');
+                    document.getElementById('finish-btn').classList.add('hidden');
+                } else {
+                    document.getElementById('next-btn').classList.add('hidden');
+                    document.getElementById('finish-btn').classList.remove('hidden');
+                }
+            } else {
+                feedbackBox.classList.add('hidden');
+                expBtn.classList.add('hidden');
+                document.getElementById('next-btn').classList.add('hidden');
+                document.getElementById('finish-btn').classList.add('hidden');
+            }
+        }
+
+        // 選擇答案
+        function selectAnswer(key) {
+            userAnswers[currentIndex] = key;
+            renderQuestion();
+        }
+
+        // 切換解析顯隱
+        function toggleExplanation() {
+            const feedbackBox = document.getElementById('feedback-box');
+            feedbackBox.classList.toggle('hidden');
+        }
+
+        // 下一題
+        function nextQuestion() {
+            if (currentIndex < activeQuestions.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            }
+        }
+
+        // 完成測驗並顯示總結
+        function finishQuiz() {
+            document.getElementById('quiz-card').classList.add('hidden');
+            document.getElementById('result-card').classList.remove('hidden');
+
+            let correct = 0;
+            let wrongQuestions = [];
+
+            activeQuestions.forEach((q, idx) => {
+                const userAns = userAnswers[idx];
+                if (userAns === q.answer) {
+                    correct++;
+                } else {
+                    wrongQuestions.push({
+                        qIndex: idx + 1,
+                        questionData: q,
+                        userAnswer: userAns || '未作答'
+                    });
+                }
+            });
+
+            const total = activeQuestions.length;
+            const finalScore = Math.round(correct * perQuestionScore);
+
+            document.getElementById('final-score').innerText = finalScore;
+            document.getElementById('correct-count').innerText = correct;
+            document.getElementById('wrong-count').innerText = total - correct;
+            document.getElementById('total-count').innerText = total;
+
+            // 渲染錯題大鍋菜
+            const wrongList = document.getElementById('wrong-list');
+            wrongList.innerHTML = '';
+
+            if (wrongQuestions.length === 0) {
+                wrongList.innerHTML = `
+                    <div class="text-center py-8 text-emerald-600 font-bold">
+                        <i class="fa-solid fa-face-smile-beam text-4xl mb-2 block"></i>
+                        恭喜您！本次測驗獲得滿分 100 分，完全沒有錯題！
+                    </div>
+                `;
+            } else {
+                wrongQuestions.forEach(item => {
+                    const q = item.questionData;
+                    const card = document.createElement('div');
+                    card.className = "border border-slate-200 rounded-xl p-5 bg-slate-50/50 space-y-3";
+
+                    card.innerHTML = `
+                        <div class="flex items-start justify-between gap-2">
+                            <span class="font-bold text-slate-800 text-base">
+                                <span class="bg-rose-100 text-rose-800 text-xs px-2 py-0.5 rounded mr-2">測驗第 ${item.qIndex} 題</span>
+                                ${q.question}
+                            </span>
+                            <span class="text-xs text-slate-400 shrink-0">原題號: ${q.question_number}</span>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm pt-2 border-t border-slate-200">
+                            <div class="text-rose-600 font-semibold">您的作答：(${item.userAnswer}) ${q.options[item.userAnswer] || ''}</div>
+                            <div class="text-emerald-700 font-semibold">正確答案：(${q.answer}) ${q.options[q.answer]}</div>
+                        </div>
+                        <div class="text-xs text-slate-600 bg-white p-3 rounded-lg border border-slate-200 leading-relaxed">
+                            <span class="font-bold text-slate-700 block mb-1"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i>詳細解析：</span>
+                            ${q.explanation}
+                        </div>
+                    `;
+                    wrongList.appendChild(card);
+                });
+            }
+        }
+
+        // 重新開始
+        function resetApp() {
+            document.getElementById('result-card').classList.add('hidden');
+            document.getElementById('setup-card').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
